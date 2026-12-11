@@ -1,0 +1,119 @@
+"use client";
+
+import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useContent } from "./ContentContext";
+import { StarIcon } from "./Icons";
+import { emitEffect } from "@/lib/effects";
+
+const BAUBLE_COLORS: [string, string][] = [
+  ["#ef5d73", "#8f1c33"], // berry
+  ["#ffe09a", "#b47d27"], // gold
+  ["#62c79a", "#145440"], // pine
+  ["#ffb8c8", "#c1567a"], // rose
+  ["#a3b6ff", "#28388c"], // midnight
+  ["#fff1d4", "#b49c72"], // champagne
+];
+const STRING_LENGTHS = [30, 62, 42, 72, 36, 56];
+const BULBS = 26;
+
+const ROPE_H = 64;
+/** Height of the rope at fraction t of its width — matches the SVG path "M0 6 Q300 70 600 6". */
+const ropeY = (t: number) => 6 + 128 * t * (1 - t);
+
+type Vars = CSSProperties & Record<`--${string}`, string | number>;
+
+export default function Wishes() {
+  const { wishes } = useContent();
+  const n = wishes.items.length;
+  const [opened, setOpened] = useState<number[]>([]);
+  const [active, setActive] = useState<number | null>(null);
+  const [jingling, setJingling] = useState<number | null>(null);
+
+  const pick = (i: number, e: MouseEvent<HTMLButtonElement>) => {
+    setActive(i);
+    setOpened((o) => (o.includes(i) ? o : [...o, i]));
+    setJingling(i);
+    const ball = e.currentTarget.querySelector(".bauble__ball")?.getBoundingClientRect();
+    if (ball) emitEffect({ kind: "burst", x: ball.left + ball.width / 2, y: ball.top + ball.height / 2, shape: "pop" });
+  };
+
+  const current = active === null ? null : wishes.items[active];
+
+  return (
+    <section className="section wishes">
+      <p className="eyebrow">{wishes.eyebrow}</p>
+      <h2 className="section-title">{wishes.title}</h2>
+
+      <div className="garland" style={{ "--n": n, "--rope-h": `${ROPE_H}px` } as Vars}>
+        <svg className="garland__rope" viewBox={`0 0 600 ${ROPE_H}`} preserveAspectRatio="none" aria-hidden>
+          <path d="M0 6 Q300 70 600 6" />
+        </svg>
+        {Array.from({ length: BULBS }, (_, k) => {
+          const t = (k + 0.5) / BULBS;
+          return (
+            <span
+              key={k}
+              className="garland__bulb"
+              aria-hidden
+              style={{ left: `${t * 100}%`, top: ropeY(t), animationDelay: `${-((k * 0.37) % 2.4)}s` }}
+            />
+          );
+        })}
+
+        <ul className="baubles">
+          {wishes.items.map((w, i) => {
+            const t = (i + 0.5) / n;
+            const [c1, c2] = BAUBLE_COLORS[i % BAUBLE_COLORS.length];
+            const isOpen = opened.includes(i);
+            const style: Vars = {
+              top: ropeY(t) - 1,
+              "--len": `${STRING_LENGTHS[i % STRING_LENGTHS.length]}px`,
+              "--c1": c1,
+              "--c2": c2,
+              "--dur": `${2.6 + (i % 3) * 0.5}s`,
+              "--delay": `${-i * 0.7}s`,
+            };
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  className={`bauble${isOpen ? " is-open" : ""}${active === i ? " is-active" : ""}${jingling === i ? " is-jingle" : ""}`}
+                  style={style}
+                  onClick={(e) => pick(i, e)}
+                  onAnimationEnd={() => setJingling((j) => (j === i ? null : j))}
+                  aria-label={isOpen ? `Quả châu ${i + 1}: ${w.title}` : `Quả châu ${i + 1}`}
+                >
+                  <span className="bauble__string" />
+                  <span className="bauble__cap" />
+                  <span className="bauble__ball">{isOpen ? <StarIcon size={18} /> : i + 1}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="wish-card" aria-live="polite">
+        {current ? (
+          <div key={active} className="wish-card__body">
+            <p className="wish-card__title">{current.title}</p>
+            <p className="wish-card__text">{current.text}</p>
+          </div>
+        ) : (
+          <p className="wish-card__empty">{wishes.empty}</p>
+        )}
+      </div>
+
+      <div className="progress">
+        <span className="progress__dots" aria-hidden>
+          {wishes.items.map((_, i) => (
+            <span key={i} className={opened.includes(i) ? "is-on" : undefined} />
+          ))}
+        </span>
+        <span>
+          Đã mở {opened.length}/{n}
+        </span>
+      </div>
+    </section>
+  );
+}
