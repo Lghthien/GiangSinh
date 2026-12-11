@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "photos": "node scripts/gen-photos.mjs",
+    "predev": "node scripts/gen-photos.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/gen-photos.mjs",
     "build": "next build",
     "start": "next start"
   },

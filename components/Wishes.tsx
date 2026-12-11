@@ -3,15 +3,17 @@
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import { useContent } from "./ContentContext";
 import { StarIcon } from "./Icons";
+import Reveal from "./Reveal";
+import Sparkles from "./Sparkles";
 import { emitEffect } from "@/lib/effects";
 
 const BAUBLE_COLORS: [string, string][] = [
-  ["#ef5d73", "#8f1c33"], // berry
-  ["#ffe09a", "#b47d27"], // gold
-  ["#62c79a", "#145440"], // pine
-  ["#ffb8c8", "#c1567a"], // rose
-  ["#a3b6ff", "#28388c"], // midnight
-  ["#fff1d4", "#b49c72"], // champagne
+  ["#ff8fc0", "#b3185a"], // hồng đậm
+  ["#ffe1ee", "#d77aa5"], // hồng phấn
+  ["#e7a8ff", "#7a2d9c"], // tím lilac
+  ["#ffc0b0", "#d2566e"], // hồng đào
+  ["#fff3f8", "#c99ab4"], // ngọc trai
+  ["#ff6fa5", "#8a1747"], // mâm xôi
 ];
 const STRING_LENGTHS = [30, 62, 42, 72, 36, 56];
 const BULBS = 26;
@@ -41,9 +43,12 @@ export default function Wishes() {
 
   return (
     <section className="section wishes">
-      <p className="eyebrow">{wishes.eyebrow}</p>
-      <h2 className="section-title">{wishes.title}</h2>
+      <Reveal>
+        <p className="eyebrow">{wishes.eyebrow}</p>
+        <h2 className="section-title">{wishes.title}</h2>
+      </Reveal>
 
+      <Reveal delay={0.15}>
       <div className="garland" style={{ "--n": n, "--rope-h": `${ROPE_H}px` } as Vars}>
         <svg className="garland__rope" viewBox={`0 0 600 ${ROPE_H}`} preserveAspectRatio="none" aria-hidden>
           <path d="M0 6 Q300 70 600 6" />
@@ -92,8 +97,11 @@ export default function Wishes() {
           })}
         </ul>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.25}>
       <div className="wish-card" aria-live="polite">
+        <Sparkles count={10} seed={active === null ? 5 : 40 + active} className="sparkles--card" min={8} max={18} layout="edge" />
         {current ? (
           <div key={active} className="wish-card__body">
             <p className="wish-card__title">{current.title}</p>
@@ -103,6 +111,7 @@ export default function Wishes() {
           <p className="wish-card__empty">{wishes.empty}</p>
         )}
       </div>
+      </Reveal>
 
       <div className="progress">
         <span className="progress__dots" aria-hidden>

@@ -1,0 +1,11 @@
+// ⚠️ File tự động tạo bởi scripts/gen-photos.mjs — đừng sửa tay.
+// Thêm/bớt ảnh trong thư mục image/ rồi chạy lại `npm run dev` hoặc `npm run build`.
+import type { StaticImageData } from "next/image";
+import p0 from "@/image/1797009982185_7454678532259018382_7454678532259018382_e1e465f8615d85fa1937490e4d2d82e1.jpg";
+import p1 from "@/image/1797009982202_7454678532259018382_7454678532259018382_e169d11ace5af24d8e460f8feab21b90.jpg";
+import p2 from "@/image/1797009982215_7454678532259018382_7454678532259018382_5f347cbe403680bc892ea14ee1435ef6.jpg";
+import p3 from "@/image/1797009982226_7454678532259018382_7454678532259018382_a2ba6769717f80938d649f060cd7529b.jpg";
+import p4 from "@/image/1797009982237_7454678532259018382_7454678532259018382_5a02cf67876e400bb671fca12e616d10.jpg";
+import p5 from "@/image/1797009982245_7454678532259018382_7454678532259018382_c632819d3106cf0c700a5efe7a373ac6.jpg";
+
+export const PHOTOS: StaticImageData[] = [p0, p1, p2, p3, p4, p5];

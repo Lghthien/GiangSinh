@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useContent } from "./ContentContext";
+import Sparkles from "./Sparkles";
 import { emitEffect } from "@/lib/effects";
 import { prefersReducedMotion } from "@/lib/glow";
 
@@ -22,17 +23,34 @@ export default function GiftIntro({ onOpen, onDone }: Props) {
     setOpening(true);
     onOpen();
     const r = giftRef.current?.getBoundingClientRect();
-    if (r) emitEffect({ kind: "burst", x: r.left + r.width / 2, y: r.top + r.height * 0.3, shape: "ring" });
+    if (r) {
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height * 0.3;
+      emitEffect({ kind: "burst", x, y, shape: "heart" });
+      window.setTimeout(() => emitEffect({ kind: "burst", x, y: y - 20, shape: "ring" }), 220);
+    }
     window.setTimeout(onDone, prefersReducedMotion() ? 300 : 1600);
   };
 
   return (
     <section className={`intro${opening ? " is-opening" : ""}`}>
-      <p className="eyebrow intro__fade">{intro.eyebrow}</p>
-      <h1 className="intro__title intro__fade">{intro.title}</h1>
-      <p className="intro__subtitle intro__fade">{intro.subtitle}</p>
+      <p className="eyebrow intro__fade intro__in" style={{ animationDelay: "0.1s" }}>
+        {intro.eyebrow}
+      </p>
+      <h1 className="intro__title intro__fade intro__in" style={{ animationDelay: "0.25s" }}>
+        <span className="shimmer">{intro.title}</span>
+      </h1>
+      <p className="intro__subtitle intro__fade intro__in" style={{ animationDelay: "0.45s" }}>
+        {intro.subtitle}
+      </p>
 
       <div className="gift-wrap">
+        <Sparkles count={16} seed={3} className="sparkles--gift" min={10} max={26} />
+        <span className="gift__orbit" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
         <button ref={giftRef} type="button" className="gift" onClick={open} aria-label="Mở hộp quà">
           <span className="gift__glow" />
           <span className="gift__box" />
@@ -45,7 +63,9 @@ export default function GiftIntro({ onOpen, onDone }: Props) {
         </button>
       </div>
 
-      <p className="intro__hint intro__fade">{intro.hint}</p>
+      <p className="intro__hint intro__fade intro__in" style={{ animationDelay: "0.9s" }}>
+        {intro.hint}
+      </p>
     </section>
   );
 }

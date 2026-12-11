@@ -1,111 +1,58 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { useContent } from "./ContentContext";
-import { SnowflakeIcon } from "./Icons";
-import { prefersReducedMotion } from "@/lib/glow";
+import { HeartIcon } from "./Icons";
+import Reveal from "./Reveal";
+import Sparkles from "./Sparkles";
+import { useInView } from "@/hooks/useInView";
+
+/** A paragraph whose words drift in one after another when it scrolls into view. */
+function Line({ text, className }: { text: string; className?: string }) {
+  const [ref, inView] = useInView<HTMLParagraphElement>(0.2);
+  const words = text.normalize("NFC").split(" ");
+  return (
+    <p ref={ref} className={`words${inView ? " is-in" : ""}${className ? ` ${className}` : ""}`}>
+      {words.map((word, i) => (
+        <Fragment key={i}>
+          <span style={{ "--i": i } as CSSProperties}>{word}</span>
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </p>
+  );
+}
 
 export default function Letter() {
   const { letter } = useContent();
-
-  // Each part is typed one after another; `start` is its offset in the whole letter.
-  const parts = useMemo(() => {
-    const list = [
-      { text: letter.salutation.normalize("NFC"), cls: "letter__salutation" },
-      ...letter.paragraphs.map((t) => ({ text: t.normalize("NFC"), cls: "" })),
-    ];
-    let start = 0;
-    return list.map((p) => {
-      const withStart = { ...p, start };
-      start += p.text.length;
-      return withStart;
-    });
-  }, [letter]);
-  const flat = useMemo(() => parts.map((p) => p.text).join(""), [parts]);
-  const breaks = useMemo(() => new Set(parts.map((p) => p.start)), [parts]);
-  const total = flat.length;
-
-  const [count, setCount] = useState(0);
-  const [started, setStarted] = useState(false);
-  const countRef = useRef(0);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const done = count >= total;
-
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStarted(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!started) return;
-    if (prefersReducedMotion()) {
-      countRef.current = total;
-      setCount(total);
-      return;
-    }
-    let timer = 0;
-    const step = () => {
-      if (countRef.current >= total) return;
-      const i = ++countRef.current;
-      setCount(i);
-      if (i >= total) return;
-      const ch = flat[i - 1];
-      const delay = breaks.has(i) ? 520 : /[.,!?…:]/.test(ch) ? 260 : 18 + Math.random() * 24;
-      timer = window.setTimeout(step, delay);
-    };
-    timer = window.setTimeout(step, 500);
-    return () => window.clearTimeout(timer);
-  }, [started, total, flat, breaks]);
-
-  const showAll = () => {
-    countRef.current = total;
-    setCount(total);
-  };
+  const [endRef, endIn] = useInView<HTMLDivElement>(0.4);
 
   return (
     <section className="section" id="thu">
-      <p className="eyebrow">{letter.eyebrow}</p>
-      <h2 className="section-title">{letter.title}</h2>
+      <Reveal>
+        <p className="eyebrow">{letter.eyebrow}</p>
+        <h2 className="section-title">{letter.title}</h2>
+      </Reveal>
 
-      <div ref={cardRef} className={`letter${done ? " is-done" : ""}`} onClick={showAll}>
-        <span className="letter__seal" aria-hidden>
-          <SnowflakeIcon size={26} />
-        </span>
+      <Reveal variant="zoom" delay={0.1}>
+        <div className="letter">
+          <Sparkles count={18} seed={7} className="sparkles--letter" min={10} max={24} layout="edge" />
+          <span className="letter__seal" aria-hidden>
+            <HeartIcon size={24} />
+          </span>
 
-        {parts.map((p, idx) => {
-          const shown = Math.max(0, Math.min(p.text.length, count - p.start));
-          const caretHere = !done && count >= p.start && count < p.start + p.text.length;
-          return (
-            <p key={idx} className={p.cls || undefined}>
-              {p.text.slice(0, shown)}
-              {caretHere && <span className="caret" aria-hidden />}
-              <span className="ghost">{p.text.slice(shown)}</span>
-            </p>
-          );
-        })}
+          <Line text={letter.salutation} className="letter__salutation" />
+          {letter.paragraphs.map((p, i) => (
+            <Line key={i} text={p} />
+          ))}
+          <Line text={letter.wish} className="letter__wish" />
 
-        <div className="letter__closing">
-          <p>{letter.closing}</p>
-          <p className="letter__signature">{letter.signature}</p>
+          <div ref={endRef} className={`letter__closing${endIn ? " is-in" : ""}`}>
+            <p>{letter.closing}</p>
+            <p className="letter__signature">{letter.signature}</p>
+          </div>
         </div>
-
-        {!done && (
-          <button type="button" className="letter__skip" onClick={showAll}>
-            {letter.skip}
-          </button>
-        )}
-      </div>
+      </Reveal>
     </section>
   );
 }

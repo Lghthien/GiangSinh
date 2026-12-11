@@ -6,13 +6,14 @@ import { useMusic } from "@/hooks/useMusic";
 import { ContentProvider } from "./ContentContext";
 import EffectsLayer from "./EffectsLayer";
 import Finale from "./Finale";
+import Gallery from "./Gallery";
 import GiftIntro from "./GiftIntro";
 import Hero from "./Hero";
 import { HeartIcon } from "./Icons";
 import Letter from "./Letter";
 import MusicToggle from "./MusicToggle";
 import NameForm from "./NameForm";
-import Snowfall from "./Snowfall";
+import AmbientSky from "./AmbientSky";
 import Wishes from "./Wishes";
 
 type Stage = "form" | "intro" | "main";
@@ -41,7 +42,7 @@ export default function Experience({ initial }: { initial: Personal | null }) {
   return (
     <>
       <div className="sky" aria-hidden />
-      <Snowfall />
+      <AmbientSky />
 
       {stage === "form" && <NameForm onSubmit={startCard} />}
 
@@ -64,6 +65,7 @@ export default function Experience({ initial }: { initial: Personal | null }) {
               <main className="main">
                 <Hero />
                 <Letter />
+                <Gallery />
                 <Wishes />
                 <Finale />
               </main>
