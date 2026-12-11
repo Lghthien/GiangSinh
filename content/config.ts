@@ -140,7 +140,7 @@ export function buildContent({ ten, tu, xung }: Personal) {
       again: "Thêm pháo hoa",
     },
 
-    footer: `Làm bằng cả trái tim, dành riêng cho ${HO_TEN} · Giáng sinh ${YEAR}`,
+    footer: `${KY_TEN} làm bằng cả trái tim, dành riêng cho ${HO_TEN} · Giáng sinh ${YEAR}`,
   };
 }
 
